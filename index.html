@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificado Jardim Encantado</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --ink:#2f3d2e; --green:#3f8a43; --green-2:#7cc36e; --pink:#f48fb1; --pink-soft:#fbd3e0;
+    --lilac:#c9a7eb; --yellow:#ffd34d; --cream:#fffbef; --panel:#ffffff; --muted:#62705f;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:#eef7e8 radial-gradient(circle at 15% 10%,#fdf1f6 0,transparent 40%) ;
+    font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+  }
+  [hidden]{display:none!important}
+
+  /* ---------- Painel de edição ---------- */
+  .app{
+    max-width:1220px;margin:0 auto;padding-block:20px 40px;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))
+  }
+  .status{margin:-4px 2px 12px;padding:10px 14px;border-radius:12px;font-weight:700;font-size:14px;background:#fff4d6;color:#7a5a12}
+  .status.ok{background:#e2f1da;color:#2f6b33}
+  .btn:focus-visible,.photo-inner:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+  .adjust{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;padding-top:12px;border-top:2px dashed #e4f0dd}
+  .adjust-title{flex:1 1 100%;font:600 15px "Fredoka",sans-serif;color:var(--green);margin:0}
+  .slider{display:flex;flex-direction:column;gap:5px;flex:1 1 180px;min-width:0}
+  .slider label{font-size:13px;font-weight:700;color:var(--muted)}
+  .slider .row{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}
+  .slider input{flex:1;min-width:0;accent-color:var(--green)}
+  .slider input:disabled{opacity:.45}
+  .head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .head h1{font-family:"Fredoka",sans-serif;font-weight:600;font-size:24px;margin:0;color:var(--green)}
+  .head p{margin:2px 0 0;color:var(--muted);font-size:14px}
+  .toolbar{
+    background:var(--panel);border-radius:18px;padding:14px;margin-bottom:16px;
+    box-shadow:0 2px 0 #dcebd3,0 8px 24px rgba(63,138,67,.08);
+    display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end
+  }
+  .field{display:flex;flex-direction:column;gap:5px;flex:1 1 280px;min-width:0}
+  .field label{font-size:13px;font-weight:700;color:var(--muted)}
+  .field input[type=text]{
+    font:600 16px "Nunito",sans-serif;padding:10px 12px;border-radius:12px;border:2px solid #d7e9cf;
+    outline:none;width:100%;color:var(--ink);background:#fbfef9
+  }
+  .field input[type=text]:focus{border-color:var(--green-2)}
+  .zoom{flex:0 1 220px}
+  .zoom input{width:100%;accent-color:var(--green)}
+  .btns{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{
+    font:700 14px "Nunito",sans-serif;border:0;border-radius:12px;padding:11px 14px;cursor:pointer;
+    background:#eef7e8;color:var(--green);display:inline-flex;align-items:center;gap:7px;white-space:nowrap
+  }
+  .btn:hover{background:#e2f1da}
+  .btn.primary{background:var(--green);color:#fff}
+  .btn.primary:hover{background:#357a39}
+  .btn svg{width:17px;height:17px}
+  .tip{font-size:13px;color:var(--muted);margin:-6px 2px 12px}
+
+  /* ---------- Palco (escala do certificado) ---------- */
+  .stage{position:relative;margin:0 auto;overflow:hidden;border-radius:10px;box-shadow:0 14px 40px rgba(47,61,46,.18)}
+  #cert{
+    position:absolute;left:0;top:0;width:1123px;height:794px;transform-origin:0 0;overflow:hidden;
+    background:
+      radial-gradient(ellipse at 50% 55%,#fffdf6 0,#fffaf0 45%,#f3fbec 100%);
+    font-family:"Nunito",sans-serif;color:var(--ink)
+  }
+  #cert .abs{position:absolute}
+  #cert svg{display:block;overflow:visible}
+
+  /* Logo */
+  .logo{left:50%;top:16px;width:260px;height:96px;margin-left:-130px;display:flex;align-items:center;justify-content:center;z-index:5}
+  .logo img{max-width:100%;max-height:100%;object-fit:contain}
+  .logo .ph{
+    width:100%;height:100%;border:2px dashed #b8d6ab;border-radius:14px;background:rgba(255,255,255,.75);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    font:700 13px "Nunito",sans-serif;color:#6b8a63;line-height:1.3;padding:6px
+  }
+  .logo .ph b{font-family:"Fredoka";font-size:16px;color:var(--green)}
+
+  .school{left:0;right:0;top:118px;text-align:center;font:700 31px "Fredoka",sans-serif;letter-spacing:1px;color:#4b3a63;z-index:4}
+  .title{
+    left:0;right:0;top:146px;text-align:center;font:700 84px/1.1 "Fredoka",sans-serif;letter-spacing:2px;
+    color:var(--green);text-shadow:4px 4px 0 #f9c6d7, -2px -2px 0 #fff;z-index:4
+  }
+
+  /* Foto */
+  .photo-frame{
+    left:158px;top:282px;width:216px;height:270px;padding:11px;border-radius:22px;z-index:4;
+    background:#ffd34d;box-shadow:0 6px 0 #e9b130;
+  }
+  .photo-inner{position:relative;width:194px;height:248px;border-radius:14px;overflow:hidden;border:3px solid #fff;background:#eef7e8;cursor:grab;touch-action:none}
+  .photo-inner:active{cursor:grabbing}
+  .photo-inner canvas{width:100%;height:100%;display:block}
+  .photo-hint{
+    position:absolute;left:8px;right:8px;bottom:8px;background:rgba(47,61,46,.72);color:#fff;border-radius:9px;
+    font:700 12px "Nunito";text-align:center;padding:5px 4px;opacity:0;transition:opacity .2s;pointer-events:none
+  }
+  .photo-inner:hover .photo-hint{opacity:1}
+
+  /* Texto */
+  .txt{left:420px;width:620px;text-align:center;z-index:4}
+  .t1{top:300px;font:600 27px "Nunito",sans-serif}
+  .name-wrap{top:342px;height:56px;display:flex;align-items:flex-end;justify-content:center}
+  #certName{
+    display:inline-block;max-width:600px;white-space:nowrap;font:400 40px/1.3 "Bree Serif",serif;color:#2b4a2b;
+    outline:none;border-radius:8px;padding:0 6px;min-width:120px
+  }
+  #certName:hover{background:rgba(124,195,110,.12)}
+  #certName:focus{background:rgba(124,195,110,.18)}
+  .name-line{left:440px;width:580px;top:400px;height:3px;background:#3a4a39;border-radius:2px;z-index:4}
+  .t2{top:414px;font:500 25px/1.38 "Nunito",sans-serif}
+  .t3{top:500px;font:500 21px "Nunito",sans-serif}
+
+  /* Assinaturas */
+  .sig{width:250px;text-align:center;z-index:4;font:600 20px "Nunito",sans-serif}
+  .sig::before{content:"";display:block;height:2px;background:#3a4a39;margin-bottom:8px;border-radius:2px}
+  .sig.coord{left:150px;top:690px}
+  .sig.dir{left:436px;top:632px}
+  .sig.prof{left:752px;top:690px}
+
+  /* Modo exportação */
+  #cert.exporting .photo-hint,
+  #cert.exporting .logo .ph{display:none!important}
+  #cert.exporting #certName{background:none!important}
+
+  .overlay{position:fixed;inset:0;background:rgba(238,247,232,.92);display:none;align-items:center;justify-content:center;z-index:99;font:700 18px "Fredoka";color:var(--green)}
+  .overlay.on{display:flex}
+  .hidden-input{display:none}
+
+  @media (max-width:640px){
+    .head h1{font-size:20px}
+    .btn{flex:1 1 auto;justify-content:center}
+    .zoom{flex:1 1 100%}
+  }
+
+  @page{size:A4 landscape;margin:0}
+  @media print{
+    body{background:#fff}
+    .head,.toolbar,.tip,.overlay{display:none!important}
+    .app{padding:0;max-width:none}
+    .stage{box-shadow:none;border-radius:0;width:297mm!important;height:210mm!important}
+    #cert{transform:scale(1.0)!important;width:1123px;height:794px}
+    #cert .photo-hint,#cert .logo .ph{display:none!important}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div>
+      <h1>🌷 Certificado · Jardim Encantado</h1>
+      <p>Escola Municipal Profª Rita Nery — edite o nome, coloque a foto e baixe a imagem.</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="field">
+      <label for="nameInput">Nome da criança</label>
+      <input id="nameInput" type="text" placeholder="Digite o nome completo" autocomplete="off">
+    </div>
+    <div class="btns">
+      <button class="btn" id="btnPhoto" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>
+        Trocar foto
+      </button>
+      <button class="btn" id="btnPrint" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
+        Imprimir / PDF
+      </button>
+      <button class="btn primary" id="btnDownload" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>
+        Baixar imagem (PNG)
+      </button>
+    </div>
+    <div class="adjust">
+      <p class="adjust-title">Ajustar a foto</p>
+      <div class="slider">
+        <label for="zoomInput">Tamanho</label>
+        <div class="row"><span>−</span><input id="zoomInput" type="range" min="0.6" max="3" step="0.01" value="1"><span>+</span></div>
+      </div>
+      <div class="slider">
+        <label for="posX">Mover para os lados</label>
+        <div class="row"><span>◀</span><input id="posX" type="range" min="-1" max="1" step="0.01" value="0"><span>▶</span></div>
+      </div>
+      <div class="slider">
+        <label for="posY">Mover para cima / baixo</label>
+        <div class="row"><span>▲</span><input id="posY" type="range" min="-1" max="1" step="0.01" value="0"><span>▼</span></div>
+      </div>
+      <button class="btn" id="btnCenter" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+        Centralizar
+      </button>
+    </div>
+  </div>
+  <p class="tip">Dica: clique na foto para trocar. Para enquadrar, arraste a foto com o mouse ou o dedo, ou use os controles de ajuste. Você também pode clicar direto no nome para editar.</p>
+  <p class="status" id="status" role="status" hidden></p>
+
+  <div class="stage" id="stage">
+    <div id="cert">
+      <!-- decorações são injetadas aqui -->
+      <div id="deco"></div>
+
+      <div class="abs logo" id="logoBox">
+        <img id="logoImg" alt="Logo da Prefeitura de Belém" style="display:none">
+        <div class="ph" id="logoPh"><b>Logo da Prefeitura</b>Belém 2026</div>
+      </div>
+
+      <div class="abs school">ESCOLA MUNICIPAL PROFª RITA NERY</div>
+      <div class="abs title">CERTIFICADO</div>
+
+      <div class="abs photo-frame">
+        <div class="photo-inner" id="photoBox" tabindex="0" role="button" aria-label="Foto da criança: clique para trocar">
+          <canvas id="photoCanvas" width="582" height="744"></canvas>
+          <div class="photo-hint">Clique para trocar · arraste para ajustar</div>
+        </div>
+      </div>
+
+      <div class="abs txt t1">Conferimos este certificado à criança</div>
+      <div class="abs txt name-wrap"><span id="certName" contenteditable="true" spellcheck="false">Nome Completo da Criança</span></div>
+      <div class="abs name-line"></div>
+      <div class="abs txt t2">Pelo excelente desenvolvimento<br>na Educação Infantil</div>
+      <div class="abs txt t3">Belém, 11 de dezembro de 2026</div>
+
+      <div class="abs sig coord">Coordenação Pedagógica</div>
+      <div class="abs sig dir">Diretora</div>
+      <div class="abs sig prof">Professora</div>
+    </div>
+  </div>
+</div>
+
+<input class="hidden-input" type="file" id="photoFile" accept="image/*">
+<div class="overlay" id="overlay">🌼 Gerando a imagem…</div>
+
+<script>
+/* ================= Ilustrações (SVG originais) ================= */
+const svg = (vb, w, h, body) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+
+function daisy(size, petal = '#ffffff', center = '#ffd34d', stroke = '#f3c9d8') {
+  let p = '';
+  for (let i = 0; i < 12; i++) p += `<ellipse cx="0" cy="-26" rx="10" ry="21" fill="${petal}" stroke="${stroke}" stroke-width="1.5" transform="rotate(${i * 30})"/>`;
+  return svg('-50 -50 100 100', size, size, p + `<circle r="15" fill="${center}" stroke="#e8a93a" stroke-width="2"/>`);
+}
+function blossom(size, color = '#f48fb1', center = '#ffe08a') {
+  let p = '';
+  for (let i = 0; i < 5; i++) p += `<circle cx="0" cy="-23" r="21" fill="${color}" transform="rotate(${i * 72})"/>`;
+  return svg('-50 -50 100 100', size, size, p + `<circle r="13" fill="${center}"/><circle cx="-4" cy="-4" r="4" fill="#fff" opacity=".7"/>`);
+}
+function sunflower(size) {
+  let p = '';
+  for (let i = 0; i < 16; i++) p += `<ellipse cx="0" cy="-34" rx="9" ry="17" fill="#ffd34d" stroke="#f2b93b" stroke-width="1.5" transform="rotate(${i * 22.5})"/>`;
+  return svg('-55 -55 110 110', size, size, p +
+    `<circle r="24" fill="#a8743f"/><circle r="24" fill="none" stroke="#8a5a2c" stroke-width="2"/>
+     <circle cx="-8" cy="-4" r="3.2" fill="#3b2a1a"/><circle cx="8" cy="-4" r="3.2" fill="#3b2a1a"/>
+     <path d="M-8 6 Q0 13 8 6" stroke="#3b2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+     <circle cx="-14" cy="5" r="4" fill="#f48fb1" opacity=".7"/><circle cx="14" cy="5" r="4" fill="#f48fb1" opacity=".7"/>`);
+}
+function tulip(w, color = '#f48fb1') {
+  return svg('0 0 60 120', w, w * 2,
+    `<path d="M30 58 Q27 90 30 120" stroke="#5dae5b" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <path d="M29 104 Q10 94 6 72 Q24 78 29 98Z" fill="#7cc36e"/>
+     <path d="M31 96 Q48 86 54 66 Q36 72 31 90Z" fill="#8fd17f"/>
+     <path d="M13 20 L21 33 L30 16 L39 33 L47 20 Q52 52 30 61 Q8 52 13 20Z" fill="${color}"/>
+     <path d="M21 33 L30 16 L39 33 Q30 40 21 33Z" fill="#fff" opacity=".25"/>`);
+}
+function butterfly(size, w1 = '#c9a7eb', w2 = '#f7a8c4') {
+  return svg('-50 -45 100 90', size, size * .9,
+    `<ellipse cx="-21" cy="-12" rx="23" ry="18" fill="${w1}" transform="rotate(-25 -21 -12)"/>
+     <ellipse cx="21" cy="-12" rx="23" ry="18" fill="${w1}" transform="rotate(25 21 -12)"/>
+     <ellipse cx="-16" cy="15" rx="14" ry="12" fill="${w2}"/><ellipse cx="16" cy="15" rx="14" ry="12" fill="${w2}"/>
+     <circle cx="-24" cy="-14" r="6" fill="#fff" opacity=".85"/><circle cx="24" cy="-14" r="6" fill="#fff" opacity=".85"/>
+     <circle cx="-17" cy="16" r="4" fill="#ffe08a"/><circle cx="17" cy="16" r="4" fill="#ffe08a"/>
+     <rect x="-4.5" y="-18" width="9" height="40" rx="4.5" fill="#5b3a6b"/>
+     <circle cx="0" cy="-22" r="8" fill="#5b3a6b"/>
+     <circle cx="-3" cy="-23" r="1.8" fill="#fff"/><circle cx="3" cy="-23" r="1.8" fill="#fff"/>
+     <path d="M-2 -29 Q-8 -40 -14 -40" stroke="#5b3a6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+     <path d="M2 -29 Q8 -40 14 -40" stroke="#5b3a6b" stroke-width="2" fill="none" stroke-linecap="round"/>
+     <circle cx="-14" cy="-40" r="3" fill="#f48fb1"/><circle cx="14" cy="-40" r="3" fill="#f48fb1"/>`);
+}
+function mushroom(size) {
+  return svg('0 0 100 100', size, size,
+    `<path d="M37 54 Q35 84 29 96 H71 Q65 84 63 54Z" fill="#fff4dc" stroke="#e9d3a8" stroke-width="2"/>
+     <path d="M8 58 Q10 10 50 8 Q90 10 92 58 Q50 67 8 58Z" fill="#f0626e"/>
+     <path d="M16 46 Q22 22 44 15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".35"/>
+     <circle cx="30" cy="35" r="7" fill="#fff"/><circle cx="56" cy="24" r="6" fill="#fff"/>
+     <circle cx="73" cy="42" r="8" fill="#fff"/><circle cx="48" cy="48" r="5" fill="#fff"/>
+     <circle cx="44" cy="73" r="2.6" fill="#4a3a2a"/><circle cx="56" cy="73" r="2.6" fill="#4a3a2a"/>
+     <path d="M46 79 Q50 83 54 79" stroke="#4a3a2a" stroke-width="2" fill="none" stroke-linecap="round"/>
+     <circle cx="39" cy="79" r="3" fill="#f7a8c4"/><circle cx="61" cy="79" r="3" fill="#f7a8c4"/>`);
+}
+function ladybug(size) {
+  return svg('-30 -32 60 60', size, size,
+    `<circle cx="0" cy="-17" r="10" fill="#3a3a3a"/>
+     <circle cx="-4" cy="-19" r="2.4" fill="#fff"/><circle cx="4" cy="-19" r="2.4" fill="#fff"/>
+     <ellipse cx="0" cy="2" rx="21" ry="19" fill="#ea4f57"/>
+     <path d="M0 -16 V21" stroke="#3a3a3a" stroke-width="2"/>
+     <circle cx="-10" cy="-4" r="4" fill="#3a3a3a"/><circle cx="10" cy="-4" r="4" fill="#3a3a3a"/>
+     <circle cx="-11" cy="10" r="3.2" fill="#3a3a3a"/><circle cx="11" cy="10" r="3.2" fill="#3a3a3a"/>`);
+}
+function snail(w) {
+  return svg('0 0 120 80', w, w * 2 / 3,
+    `<path d="M6 72 Q6 58 22 58 H92 Q112 58 114 72Z" fill="#f7d774"/>
+     <circle cx="56" cy="38" r="28" fill="#c9a7eb"/>
+     <path d="M56 38 a5 5 0 1 1 5 5 a10 10 0 1 1 -10 -10 a16 16 0 1 1 16 16 a22 22 0 1 1 -22 -22" fill="none" stroke="#9b72cf" stroke-width="3.5" stroke-linecap="round"/>
+     <circle cx="100" cy="54" r="12" fill="#f7d774"/>
+     <path d="M96 44 L91 28 M104 44 L108 28" stroke="#d8b64e" stroke-width="3" stroke-linecap="round"/>
+     <circle cx="91" cy="27" r="3.5" fill="#d8b64e"/><circle cx="108" cy="27" r="3.5" fill="#d8b64e"/>
+     <circle cx="97" cy="53" r="2" fill="#4a3a2a"/><circle cx="105" cy="53" r="2" fill="#4a3a2a"/>
+     <path d="M97 59 Q101 62 105 59" stroke="#4a3a2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>`);
+}
+function sparkle(size, color = '#ffd34d') {
+  return svg('-10 -10 20 20', size, size, `<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10Z" fill="${color}"/>`);
+}
+function leafSprig(w, flip = false) {
+  const leaves = [[22, 70, -40], [40, 52, 30], [52, 36, -35], [68, 22, 35], [84, 12, -20]]
+    .map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="11" ry="6" fill="${r > 0 ? '#8fd17f' : '#6dbb64'}" transform="rotate(${r} ${x} ${y})"/>`).join('');
+  return svg('0 0 100 90', w, w * .9,
+    `<g ${flip ? 'transform="translate(100 0) scale(-1 1)"' : ''}><path d="M6 86 Q30 70 46 46 Q62 20 96 8" stroke="#5dae5b" stroke-width="3" fill="none" stroke-linecap="round"/>${leaves}</g>`);
+}
+/* ondas (morros / folhagem) */
+function wavePath(W, H, base, amp, waves, phase, fromTop) {
+  let d = fromTop ? `M0 0 H${W} V` : `M0 ${H} H${W} V`;
+  const pts = [];
+  for (let x = W; x >= 0; x -= 8) {
+    const y = base + amp * Math.sin((x / W) * Math.PI * 2 * waves + phase) + amp * .35 * Math.sin((x / W) * Math.PI * 2 * waves * 2.3 + phase * 2);
+    pts.push(`${x.toFixed(1)} ${y.toFixed(1)}`);
+  }
+  d += pts[0].split(' ')[1] + ' L' + pts.join(' L') + 'Z';
+  return d;
+}
+
+function buildDeco() {
+  const W = 1123, H = 794;
+  const top = svg(`0 0 ${W} 130`, W, 130,
+    `<path d="${wavePath(W, 130, 62, 16, 3.2, .6, true)}" fill="#dff1d4"/>
+     <path d="${wavePath(W, 130, 38, 13, 4.1, 2.1, true)}" fill="#c3e5b3"/>
+     <path d="${wavePath(W, 130, 18, 9, 5.3, 1.2, true)}" fill="#a8d98a"/>`);
+  const bottom = svg(`0 0 ${W} 110`, W, 110,
+    `<path d="${wavePath(W, 110, 36, 14, 2.6, 1.4, false)}" fill="#cdebc0"/>
+     <path d="${wavePath(W, 110, 60, 12, 3.4, .3, false)}" fill="#a8d98a"/>
+     <path d="${wavePath(W, 110, 84, 8, 4.6, 2.4, false)}" fill="#7cc36e"/>`);
+
+  const items = [
+    // faixa superior e inferior
+    [0, 0, top], [0, H - 110, bottom],
+    // canto superior esquerdo
+    [18, 14, blossom(78, '#f7a8c4')], [92, 6, daisy(58)], [70, 70, blossom(44, '#c9a7eb', '#fff3b0')],
+    [128, 64, leafSprig(70)], [10, 96, leafSprig(64, true)],
+    [64, 186, butterfly(96)], [178, 170, sparkle(22)], [196, 214, sparkle(14, '#f7a8c4')], [160, 240, sparkle(12)],
+    // canto superior direito
+    [922, 26, sunflower(132)], [858, 120, sparkle(24)], [1062, 150, sparkle(16, '#c9a7eb')],
+    [1040, 8, blossom(56, '#f48fb1')], [1010, 90, leafSprig(60, true)],
+    // lateral direita
+    [1032, 436, butterfly(70, '#f7a8c4', '#c9a7eb')], [1060, 330, sparkle(14, '#f7a8c4')], [960, 470, sparkle(18)],
+    // perto da foto
+    [130, 266, daisy(52)], [344, 530, blossom(48, '#f48fb1', '#fff3b0')], [352, 268, ladybug(36)],
+    // inferior esquerdo
+    [26, 600, mushroom(108)], [96, 662, mushroom(62)], [24, 700, leafSprig(70, true)],
+    // inferior centro/direita
+    [700, 668, tulip(44, '#f48fb1')], [728, 690, tulip(36, '#c9a7eb')], [414, 700, tulip(34, '#ffd34d')],
+    [1004, 698, snail(106)], [1046, 590, daisy(46)], [1078, 630, blossom(34, '#c9a7eb')],
+    [560, 742, daisy(40)], [250, 752, blossom(30, '#f48fb1')], [880, 750, daisy(34)], [640, 756, blossom(28, '#c9a7eb')],
+  ];
+  // confetes/pontinhos coloridos
+  const dots = [
+    [300, 96, 13, '#f48fb1'], [770, 92, 11, '#c9a7eb'], [840, 210, 13, '#f7a8c4'], [252, 160, 12, '#ffd34d'],
+    [1090, 270, 12, '#7cc36e'], [44, 330, 13, '#f48fb1'], [104, 450, 10, '#c9a7eb'], [1070, 510, 13, '#ffd34d'],
+    [420, 610, 10, '#7cc36e'], [700, 600, 12, '#f48fb1'], [920, 600, 11, '#c9a7eb'], [330, 640, 9, '#ffd34d'],
+    [720, 250, 9, '#7cc36e'], [380, 250, 9, '#f7a8c4'], [55, 545, 9, '#ffd34d']
+  ];
+  let html = '';
+  for (const [x, y, s] of items) html += `<div class="abs" style="left:${x}px;top:${y}px;z-index:2">${s}</div>`;
+  for (const [x, y, r, c] of dots) html += `<div class="abs" style="left:${x}px;top:${y}px;width:${r}px;height:${r}px;border-radius:50%;background:${c};opacity:.85;z-index:1"></div>`;
+  document.getElementById('deco').innerHTML = html;
+}
+buildDeco();
+
+/* ================= Escala responsiva ================= */
+const stage = document.getElementById('stage');
+const cert = document.getElementById('cert');
+let scale = 1;
+function fit() {
+  const box = stage.parentElement, cs = getComputedStyle(box);
+  const inner = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const avail = Math.min(inner, 1188);
+  scale = Math.min(avail / 1123, 1.05);
+  stage.style.width = (1123 * scale) + 'px';
+  stage.style.height = (794 * scale) + 'px';
+  cert.style.transform = `scale(${scale})`;
+}
+window.addEventListener('resize', fit);
+fit();
+
+/* ================= Nome ================= */
+const nameInput = document.getElementById('nameInput');
+const certName = document.getElementById('certName');
+const DEFAULT_NAME = 'Nome Completo da Criança';
+function fitName() {
+  let size = 40;
+  certName.style.fontSize = size + 'px';
+  while (certName.scrollWidth > 600 && size > 20) { size -= 1; certName.style.fontSize = size + 'px'; }
+}
+nameInput.addEventListener('input', () => { certName.textContent = nameInput.value || DEFAULT_NAME; fitName(); });
+certName.addEventListener('input', () => { nameInput.value = certName.textContent; fitName(); });
+certName.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); certName.blur(); } });
+certName.addEventListener('paste', e => {
+  e.preventDefault();
+  const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' ');
+  document.execCommand('insertText', false, t);
+});
+certName.addEventListener('focus', () => {
+  if (certName.textContent === DEFAULT_NAME) {
+    const r = document.createRange(); r.selectNodeContents(certName);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+  }
+});
+certName.addEventListener('blur', () => { if (!certName.textContent.trim()) { certName.textContent = DEFAULT_NAME; nameInput.value = ''; fitName(); } });
+
+/* ================= Foto (canvas com zoom e arraste) ================= */
+const canvas = document.getElementById('photoCanvas');
+const ctx = canvas.getContext('2d');
+const photoBox = document.getElementById('photoBox');
+const photoFile = document.getElementById('photoFile');
+const zoomInput = document.getElementById('zoomInput');
+const posX = document.getElementById('posX');
+const posY = document.getElementById('posY');
+/* posição normalizada: -1 a 1 em cada eixo (0 = centro) */
+const ph = { img: null, zoom: 1, px: 0, py: 0 };
+const clamp1 = v => Math.max(-1, Math.min(1, v));
+
+function drawPlaceholder() {
+  const { width: w, height: h } = canvas;
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#f3fbec'); g.addColorStop(1, '#dff1d4');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#a8d98a';
+  ctx.beginPath(); ctx.arc(w / 2, h * .4, w * .17, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(w / 2, h * .82, w * .32, h * .2, 0, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#4f7c48'; ctx.textAlign = 'center';
+  ctx.font = '700 40px Nunito, sans-serif';
+  ctx.fillText('Clique para', w / 2, h * .9 - 46);
+  ctx.fillText('adicionar a foto', w / 2, h * .9);
+}
+function geom() {
+  const { width: cw, height: ch } = canvas;
+  const s = Math.max(cw / ph.img.width, ch / ph.img.height) * ph.zoom;
+  const dw = ph.img.width * s, dh = ph.img.height * s;
+  // folga de movimento: com a foto maior que a moldura ela continua cobrindo tudo;
+  // menor que a moldura, ela anda por dentro sem sair.
+  return { cw, ch, dw, dh, mx: Math.abs(dw - cw) / 2, my: Math.abs(dh - ch) / 2 };
+}
+function syncControls() {
+  const has = !!ph.img;
+  zoomInput.value = ph.zoom; posX.value = ph.px; posY.value = ph.py;
+  const g = has ? geom() : null;
+  zoomInput.disabled = !has;
+  posX.disabled = !has || g.mx < 1;
+  posY.disabled = !has || g.my < 1;
+}
+function drawPhoto() {
+  const { width: cw, height: ch } = canvas;
+  ctx.clearRect(0, 0, cw, ch);
+  if (!ph.img) { drawPlaceholder(); syncControls(); return; }
+  const g = geom();
+  const bg = ctx.createLinearGradient(0, 0, 0, ch);
+  bg.addColorStop(0, '#fffbea'); bg.addColorStop(1, '#fff0bf');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, cw, ch);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(ph.img, (cw - g.dw) / 2 + ph.px * g.mx, (ch - g.dh) / 2 + ph.py * g.my, g.dw, g.dh);
+  syncControls();
+}
+function resetPhoto() { ph.zoom = 1; ph.px = 0; ph.py = 0; drawPhoto(); }
+function loadPhoto(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => { ph.img = img; resetPhoto(); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+document.getElementById('btnPhoto').onclick = () => photoFile.click();
+photoFile.onchange = () => { loadPhoto(photoFile.files[0]); photoFile.value = ''; };
+zoomInput.oninput = () => { ph.zoom = +zoomInput.value; drawPhoto(); };
+posX.oninput = () => { ph.px = +posX.value; drawPhoto(); };
+posY.oninput = () => { ph.py = +posY.value; drawPhoto(); };
+document.getElementById('btnCenter').onclick = () => { if (ph.img) resetPhoto(); };
+
+// arrastar para enquadrar (clique simples abre o seletor)
+let drag = null;
+photoBox.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, px: ph.px, py: ph.py, moved: false };
+  photoBox.setPointerCapture(e.pointerId);
+});
+photoBox.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true;
+  if (drag.moved && ph.img) {
+    const k = canvas.width / (photoBox.clientWidth * scale);
+    const g = geom();
+    ph.px = g.mx >= 1 ? clamp1(drag.px + dx * k / g.mx) : 0;
+    ph.py = g.my >= 1 ? clamp1(drag.py + dy * k / g.my) : 0;
+    drawPhoto();
+  }
+});
+photoBox.addEventListener('pointerup', () => { if (drag && !drag.moved) photoFile.click(); drag = null; });
+photoBox.addEventListener('pointercancel', () => { drag = null; });
+photoBox.addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); photoFile.click(); return; }
+  if (!ph.img) return;
+  const step = e.shiftKey ? .2 : .05;
+  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+  if (moves[e.key]) {
+    e.preventDefault();
+    ph.px = clamp1(ph.px + moves[e.key][0]); ph.py = clamp1(ph.py + moves[e.key][1]); drawPhoto();
+  }
+});
+photoBox.addEventListener('wheel', e => {
+  if (!ph.img) return;
+  e.preventDefault();
+  ph.zoom = Math.min(3, Math.max(.6, ph.zoom - e.deltaY * .0015));
+  drawPhoto();
+}, { passive: false });
+['dragover', 'dragenter'].forEach(ev => photoBox.addEventListener(ev, e => e.preventDefault()));
+photoBox.addEventListener('drop', e => { e.preventDefault(); loadPhoto(e.dataTransfer.files[0]); });
+
+/* ================= Logo ================= */
+const logoImg = document.getElementById('logoImg');
+const logoPh = document.getElementById('logoPh');
+function setLogo(src) {
+  if (src) { logoImg.src = src; logoImg.style.display = 'block'; logoPh.style.display = 'none'; }
+  else { logoImg.removeAttribute('src'); logoImg.style.display = 'none'; logoPh.style.display = 'flex'; }
+}
+const EMBEDDED_LOGO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKoAAACtCAYAAAAgc+Q6AAAiT0lEQVR4nO1dfXBc1XU/960/ZDDWMyENGIrXpiHbEECOITMEU1YJthnA1i5pCBgNkpuAA81UMqGJPU1H0rQzdtOA7T8KIWlrmdqG0I9d2dDa2MRycT4mY9fr8BGFxNbaDTINDFqDARmkdzu/++59vrvsSvsp7T7d38zO7r6P+75+79xzzj3nXEY+QyS2uGHECTQELEqOOBRUyzl3UlMCH/SOOHURffuARb3x6K5kJHZzGNsHrJFEPLon4bZ1c3DEobDcLkk0kkLb7v+hONE0sS4efS6ut8nfHojM/ty3bfzevO5Oinzxaoo//yKtXLudIl+4kjavX0F9R9+g6+56hELBj9PPnn5Q7HfdHY9QX/INbxtg5ZrtFP/xi17bP3uynUKXfcL7n7leYfAX68Q3m3VJN/kAU8h3CNiWxTdzot6ARUc4UZu7nBFRXaNl8RYil3wAJxCQ5hFRq7su0EVEgqhEPGJZtMHdnXUTt45YFnf/U10vJ97BiEU/cgoWbbj+s/OCBw4eo75jbxAtZnTZ3I8Tdzi9kTpNZDE659yp4v/Hzp8p/p8YGKRfHfu92L1r9S1i2YuvDlBs7y+9Ztc9tIxCn7zQ+//Y9gNp64H68+po2yMtYn8JXxDVIp8hHt3VS8RTLhkdPCQQUUASC0TUEYQ0zd4aE1JR7nyciKFdYiAtUViSNBjpWdrWFFu6uSm2NKY2X7Nqsfg+cOiY+L7y8osEiU69/X7aEa68fE7adiuWXUOXXjRbEPfuB58Qy+rPq6NnfriK7l+xSPw/9c4Qrf3eTvHRseia+fTCU+20aOF88ht8R1SAkbUJ35ysDkaOLvEEIRmRWK8TWBGaE79RW+WR3CX/iJC0DneSnHgbJ+cwJ76PO7QREpmIhFoAgCwgHaSqTsITJwXX6dI5s8V3/XkzxPeBg0fdbZYvFN/rH98jyAo888NVHvkgZW+4a6OQpgogMqTtMz9YJUiuoPb3A3xB1EgsfFbypRMswqzA1YxotU7KeHR3+9nuXUCXqA1aezpRk0QBsCzBuLWSMUoyZsUhXeWnV21/7H/fEHuse+g2QcjtOw+K/7c2XkGn3nmfTpwc9AimCItl+A1CgmDbdx6SbSzzpC7Iedu9j3sExP6Q3L98Zq0nbRWe7X1FENov8AVROU2P3fZvSzQjyUl5vxy+kSjQq0nRcLTn5ha32+Znt+Pclv9tx6lrz1AjcKvEN3dYT8/tu4LEz6wkbm0iTlvkp4vRGSG9v3jPPwjiQVo+2nUHbd9xSPwHCa/81BwhZQGsB9mAF3894KkLkKbAmlU3eQRcK7t6dPs6QbGNagOA9L7tvsfp7ge3iG39Al8QFXpiIMBiy2NLOuRl6dLS5jQSI2IQL4mz5B1KMaKVaiPG6GpGbIv4bfE2JVWVGuGQcyMnvpksXt8UW9rPafogpxG36/c+0w+r9iD5QBSQE2RT5Ls1fIUgJQAJCrJCyoptrzkrTbFOEfeBjqeFNM1FUOyL9ufe2CGOq14EP8EvRBVgxDojsaXtcDdp0hLkDHLiMUbOSk9q0vQO6VZCl02a8UW6VFXr0bZrQBGWe26vbHj+iW+Ib0g2kAikAnnwe8WyhWm6Iwj54qsnBUmhX4JwyngCIEW37zwkun8YSoqgaEuoAvc9Lgi6/vG9vpKgviSqNJikMUQdkdgtDURMSE/Oab9c18DJalMSEoSDtZ/uBQjYHjEt16hyu39KMovaGTkLGLF5GZ9GRjzKOW1iREewz/w/vIBeeLJNkHDtwzs8FeCx7S+4Oqn0HGE5yAkJKwytgUHRdUNquqTdK8h4/4pF9MJTbWKZkp5X3bZOkDiX9FTS1y/wBVHhoAdhJCHR1W9gxF1CMmphxJUx1UoWH1TS1jWsdD2UNzByVl9/4bW9f3HFV8P8vYENDz6/ajPa5Q61cmLo4vvlJ8aJb2AWzYWqseP23e3x6G6hJ3/773vo1Okh2vbwPXTpRecLsgkjSVr8yoJXRpJL1IVCcuIbxIQxBEJCgq57aJnYDutB0GzSEy8AjDWQE9L4+P4usa9f4HmFaxnQJ+PR3hRGkuAygv8TEpA7vFP6QmFM9Xz+wmub7pzXRG+dOdXQ/Zsf2f3vnCBIQyIW5sRbGFkLYov/MUzEQE6Bd4ffo/sOfIve/fC9sU4jblksHmvateXetkf6f36kPwjCKMkItxMkJsgJwwp+VUhPISVPD1H9zDpBTEheuKCga4J0IO2JgUF6oPNpT3oK78A1l0nj7CLxMugGlQ4282JfPGNfXERTbOk+RmylOxS6tJ2TGE1KwjiSPtJEPNwdpalOv77fdw5+l14a7Ot1u3/eEI/u3shPD+wj4mGyAu00MjyPGGt76lhP8kfHdmiuKgnOZ3Oiq7UlyZ7o7nn89ED/iYG3go9t/4nQPW8Nf1qQT0lQHcqKV108tnug41/p0a4vi+2xfL00xFYsu5Zubfx0Xg59tCs8ALct9sUz9ssQKoylfZHYzY3x6K6NTbGlTTB8hkecRCDAoBZEacpIu3gvuePqpMzq+MKc60HUMNFQlKjOJSKjFBRdGvnwCLFAEArCTRf/Sfyuqx7wfLHZ4gscHmhnjM9VXf+fN98g/KjornORFFCSUHX3JwbeEo57eALu/uYWIUXvX3GDWK9LTRARkhnSVvhmBwbFf/yGKuEnZ7+fiErKso/Ewo1ErIsTDwcCrI3RmUaoBXTagp+UyJoCGoKwdO7Uc+SudZF4dJdr8XOnh4hFiFmQrFiS6jj0vXBTbCn+9HKihEWsh2goIdqVOjL0X+XSWnjFpbT++3tFF40uXx8tGg1CUi6cL4yuF38NT8Bl9GjnVzyCQkI+u+9l8a1cXJMFviAq53SEMeEyaoDbaUd01+qm2JIUdM+zWzkbiVgTcQduJoFYchcI1uBw7g19spmXdPPTv4Od2QLp+tTRWM9r755UOivcU9Bn24mmQ+VIIPjFQqTWMDs1PCIGGuJ33LKA7oDjoYhhzGd7X6YVy93xfgCkPHDwqFABlAGlj2gpH6zf4Qv9JRJbEuHEEBUlrG7XA8AjiJziDuva8aVdgpz8/ZNB+nCkkwKMk+Nsie79mthGDItaPE4OOwU91W0T0nFamJglo69G1U3TdNQv3L62f/H1oSAMnUULL8tp6GQDfKqQlvioGIFFCy8TRtNohhPUCxA2k7h337XcF8/YFxeBkaKREb46EGAwoiBZk3BJcWKIZurtie5uPOsZCNsOTWsLWFYSFvry/1iCcfoWERHFaYsbk6rG+M9275lwiVzX4HBqZcxpkt4Fz5gi4qMOCowXmLH6q4uo+IblD6MKvyFJmeW0CVcVsUZp/Qc5px7GhBSVBL45rPbJAagHCctivdyh/e6oVzrgFoNaABcX2ry3/eH++X/4sSDG9QuVqG5Xn+7EP6EZSeL/gBvAomIFYKhBn8UyuL10GKJWH1GDnGijReyUCttT7imMGlmMJcRYPVGKc9bDGG9i5DR+5bJobNmli4PnTjmHdp7YQ//U99RxktZ7Drh6KbEeOWrlQUnttwZ+2z971oyg7n7KB/q2ymA6a92/5f6W36MBLwjaAZG3P77WF72mL4wpBQyLDo840UCAYEgFpXtKjE4RIWYUI1DMthglOVHqlkuXxu6c3+R20YwlQdjrPnFN7N7/fgijWkGy+NXEWYRznhYGyMRwLG+XBhuIm+AOw/AppG3vngO/pt5fvCokHYZG8wcXgwMgGSRkZuieAiQqdNIDB/vp2d6XPmKw+dEj4CuiAtBTGVEXnP6ue4o2wWByHKSaWJuEtGU0l3G25d5PrYCfNEgOixIbScElNZUFFsjRrRQ5YkSrCyqFw6mTMTH+r+meQi8VngBmcS+t5djv3qR131wuCAc/KiKm8pGqBw71uwEsh47RY9sOCBJCOl55+Ry3WxeqxHzxWwyZhq8QvlqQ9rFtP6EDh476zn+q4JuRqbQ8KKGfityoIAJJMEYvNFhiC6Q+GkQwdeymf7aJUQcR63Ud/Rxeg+7Inj9DW7oxJCSlDGAJK303y6l4xtSLr74WhEsJw6D1M2d4w6bZICz100PCbSvG+6XvVQWpbN95ME1vxWgXJLWKuNIhtt/hDjII1eHVrb54xn5yT4l8JUZs/+f/4Nrur4ZW3Pji4Cvhk++93vWjoz0prAeB4fPk5GwQ4/rhx1I0bfph4tJCZ5Qky2qM7l65OaO719FrWaybO3TctfjFC5FG1HWPdPc/u++V4LZH7hEkxRAoAksw8oThVBDQlbBuAh+kJGJO13x9sSArcqUwVKr7U08MDAq1IFNqgtQYucr1EhhjqoqApDpGgjjU09i9kaai66az6SnOSDT6/H0NWm5UEMEoKs2Zv30iQmTZdN6HccbmpTIs+ZzS05WyvIcsNpccWsmJ6kHUBV9s749//2tBkAzDoOseWu4OcQ64Uf6QeviGUQSiiq4c2z74BG3bcI8g69qHd4pRKBBxjQz7A1RgtRr/V4B0xXaZcQB+IaovwvzE6JLDUhY70+mO6ZMtxvRHZHgfC7TGo3D6c1j8+xFZJcglwWZdGkf+ezR+v90UW3oYGaVYjmFVEE+GEOpZAyTJi9C/GHcIgTD9Kt3l+X/5hhc1VT/zHPEbEhM6pXLiA5COkLAgnTvceo2ImkI/hxBBEA/d+FW3rhfRUyqvCnrsL59Zk2aoQTXAvlfdtl4QWeVl+QV+ISpZFqKfNOd8IDBIzBI+z5Pv//5ql3wsaTHqJCewnxzWoycFIo3FNaJEJmkrYk6xDyQr3FA90d0ImkbqykejqFzSqlEumj3rHNlV76E1X7/JSy1Bdw+90fv96kkvC9WNnrpekBmEwzpFyEuRILjjEN1w5yZPkmIZIqygXqjhVECEBHY8LciNyH+/wDdEJcZcEcJkwQXkRVlc6K37X/9ZUqUzu0HPItdJ5D1Bgi6PLd1gkbWfsbRcK5KE3YdkwAwJm4uwHpAionL0YQx5QdKvupFNIKhKkYbkhPSFFIQui3UgK3RakPCFJ9tEWzC6sN3d33zCk5ggNtZnc2X5KQbAF0RFUDSXBhGbeUmCiC8gxuL4vDTY1/XU0Z6gSCVhFNczTzW/aLtIzuM8KS17nYRBx+HdGFSQeqsgrJuCkl4fQOG+v3pSkFEFS6NbPhtEkk4epa9iHB+SEHjmB/cJiYtMUkjjepHK8mUvtQS6q0ib9tKuZwiCI6dKl65+gi+IKgNEbARNK7Kyc+dEo8+1dH3n4HchDVPksNnE2RFmsU6QUc9xypCgInWFczcjNSOMUFcHkqgPgLypzG2f/q+EMG6U4QTABwqo2FEAw6sqfx8kBKHdbNMZoksHWUHe7d42N3lkRRsi41TTeWH5Q1VAlgCO7yf4gqjCihdDpITSOjHVVaNSCr4ZQykeRFPxDlQ1EaV9GDVxosMiDkAQzZO0QRhIgQDty9HFg8yHodMqwu64fVerTPTzEgVBFkAVn1Bdvwp0Fss+dZGQjiqtGtJQqQDYfs2qJWK7td/bKXRWRVbkVelkzfQAYD2Cr0Fav8AvRCXOeURmozagq4be6Y4a8dXErdXx6O4GRmdma+STVjuPEXP64VfVJSPacMiZKy3+tDF9SG+kT8P4SpewbvD133172VmH/cFjaYUmAOHcl102SIsYVEDpoUoFgHEFSXwK0f5aQQm8BEpCAyC3svZ1+EkN8AVRZeEI23ECERg7UCNl/r0t3Ec0AkJxVFRhFnHXIEKZHzfH3yUdj8EjoJf/wXKHHBERlaW4mhpCVR4CIWWxdNVXXMNGSTpITkBJRQVFNtV9g5jiv1avSmWgnhBehOe8faHHZrX2sxDWD/AFUeEjhQMfw6ZuZT4u8vXdbl0YPKr7DivDiFlsEFJUWwePAIZa4xh2VaoAyAoCusdg87JIV4UGRgyeBQG9fpTydyLySQcyTwF0/+L/eTM83VKRHCrBIrkMyYKKwNhWFEXLkJp+JawviApglEkYSS7ZRFU+GEaBABN6aIa+KSx5twylE9W6fBhMh4dHWFAnsUZWDJFmtpUVut6oiJarWIReOM0rQykrqwBrtEISGL1S24Kk2ciqE9Yv8AVRoz1LpPHE4XBHOR/8xVh9qyQkCkbcKAmrd+GtnCxpOJ1VBVDHCsaXTGnxJCuCX6Q+Oqo/df0PnkuTpnr+E5At2U95AnTdUxliizSp6uqrT3gk1v2sfoYvwvy4Q6eiO5dePfwB2xSwrEQ8+p8JVeo8Y9NwwBrayKiuW5U8BxyHWMA6082oLq4vD1gopFa3IH2Zm+qC39J46lbHQvl1LN/941dWM8stArxk0Scx+EB9R/+PXvrNSWIWo9D8C8Sy9949I/4Db771tlj22dDF3rJfJI7T/Xe6euuihfPoJ//jliVAO+1/8+9e+fT6c+vo0Y4/pcMvnxCl1f0IXwQsoGY+kZNeI3Xkwzib7QaY8MF+mwJT02r369Dr3PPBk0EKjGSPnBqzTSvFZs2JI5prxEF6duXAxZwEU5J4KWkSwBcSdfbnvgVr20t5loDkE9mns6/7axDKK9OTCTvUnEz1bRVG0uzr/hJteUZRgW1C0sY5sTbLyhkmWCYw4jSCyDH8gX6+KTM1xk/whUS1Q80iZyrLKkjKlCTeaBJOEEySfSyCjdYmCD8vM5B7HBFnxFZnS0CsdfidqOMNQdQ/bv3SvlmXDIcvuOIMTanj434OjFij38jqC6u/2nB502mqmz1Cv905k5J7z6U3X5k+EXW4guQj+EJHlV1xVZ2HPf9D8RELj00VpJ0yg5M9/wNveYXJupmIMPzrC/hFonoVpycQOP5HJ0eTpP2jZacpeNO77oZ7zxXEHRoMVPJ8wrnnz6o9+IKoqb6tIImqOD0REMeX5zEqQFoQ9pJF79Prh6ZT4nG7YoR13KxaX8AXRAUkSXLWMK0wVudDUh1TZjg0/L4l1ILkXlX+srxgjPTJ3WoaftFRYfk3jOYrrTA2S1/sqM734SFGb748nV4/WEenBwI0c84Ifablbbrg02cqdV5B8gmm+Iik8F3aE3UKOL4dam7MJCskZuroNPF9emAKXfCZM3ThNUM0Tq4rm3wCXxBVStKJfig4PpIJ57320xn0zmtT6M2XpgmpaV/2AQUXv1uwtT80aH1Ef505Z7gQgleLN6Rk+IWoE03SNKT6p1L9XNfSL0RqgphQDfCBajA8lN2EsOd/KKTyhQvHzDKdaE9I2eAXolYVrrj77YLI+frBGfT6oTrxWyfjzIvP0MyLhmn4fUanT04RKgS2EeoEjLA951DDqlNicCEbkEdGPoEh6gRAkVMRznsYdZwuueE9ISnrZjtZ9gvQz9efn/a/7+nzqGFVjh4ekwn7BIaoFcAHpy2aNtPxLH1IxNSxacKYQreuS06doPCtFmpgpY5NFcfI3A+l3uMR/0RTGaJWAD/924/JJIMxbn4BBB0eYpR4vD5nOzrcmgVD3uwvfoAhqovjRKQisCrueyxUgg4LkmYfwZKeBEz61jPiUDJgDcV7bs8+QUYtY7ITFQ80qoKmATvUjGFHNbtKWQFSwX8Kiz3fLh7kfOmJWUJtyAa05c2sLVJh6uABMUT1Gdp1kgKpvq1xO9SMBz3aTCmjwp7n+kvrzh8REVOw3Itx8IOk6O6HcsQCwOCSLipUgYlgvgIUaF8eW9K5I/pcljoEtYvJLFEx5JnVKgZ57VAzCFxU9FFOK7wAQIJCko4WsBJc7EZjZcJN715q74junqjYh7LDN0EpReqlpayvGOBTHU2SZkjTrEClGBPmZ1AxIFYVvtFco1JjSVO/hvlN5q6/6oBg6t8dcCtQj4a6MaSpggnzMygr4H56aUt92ihVqdJUwoT5GZQHY1n2WQNSFg7VZLBOKTBd/wQCEvSlLbPG1Ed1hO54hwqAb/yphqgTBOii0EkLwSWL3s8ZKZUDJszPoPJGU6YBdckit6R6vjBhfgbjYjRlGlB1hUlTE+ZnUHmjqQQDypvSyE9F04yOWqVGUwkGFJAkYmIqI7/AELUKjSYdKFZRV1CXz1PuhMR7fGNITfax/ooDBC2FpDCggovfy3t7TAGPuQfi0T2+yZVSMBK1Qqkor2ybVZTRVEwUFiO2HwWG/aST+pWoq4sYhUnlUbC3t5g2f7WtvutUcuoWVkJ/de7HP6Rp9Q45Tu4StgELuuhQIm1WbQMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDg8k+xeRkh+3OYXCjNpdrXlMJ1RL8MtY/aWCHmm1JRkXMBj9lm+aCIWoNwa6eyYnHHSYetbYQpEkKI1FrC915bmfC/gwMDAwMDAxqGcwONbeWqa2U/CRSfVuL1pHsUPO4TPiQpfp0MsMvaReyT6mokusO5nEOqbEmJy4Edqg5n6reiSmVmJEZMy2jcSKK5yo/Pgow7UwLjS9WZhgqmGxirBuIGvnlnCKnGq67M49z6Jb7lQz5YuQzV8K8Sln96s2M2KHmTnlxW/w2WjJJMbuMbQWryY+Kk+mU04SPt8QwKD8wIlYuQMWqOoc/CNtth5o7xvGYBuWHnademQ+aqnlkqtMONfuqLtIkRFupDUj9NFztQ6gdMrjCoDYRkUQrBQX1rBNFVJDUSNXaxuZid5TTeBbkFs3X6kdpG9Q3yoW5UgctJOSsrQT3DlxfPUXum6u9WkCiiq47DMJhSs5CdpI9Kdx/VAmi7k/1be3M8yTa8xTrUMobinQeY1DBV9N81+h1b7ZDzYkC3Y7gRsFqQ1m7foxIyRu5qdzuCYOqhF2ICiBHQYtS+SqloxbUHRjUNML5uByl8dVRq4HTZqTKH+jMw7eKodJgtRE1Xz+bIap/sDmXy0pK3JLcWfkaU/V5+s3wVrXk6cgta/SRwYQjKPXVxix6ackGYL5Eba+A3zNfgyuXXlSsH+9Iqm/rRqpNhEu47t4iItmK0ldTfVu7yqGXVkPOVLJEsuAGFBtHC39wrRI1WMJ1A5UmqtJX4c6E731zuWJsJ4KoyczuwcCX+mp3IWP51Wj118ookEHuHimZZ2hn2ST8RBA1ImNTjbO/NtFPRNEypGRvKsTImig/qkhBMGStTaTcYW9hMBWJZKGeAGuCh99iJtyvNpFyjeFiPDcpWcQtVQljCo2eymM7RFEVKlnh9qqmQAuD/NEpo/QLsey7ivGf50vUTflG7cjuvLWACygm3K9nksaz9pRw3WUv8wOpaIeaV+aZSVqSD3tKhfSXdjvUvDHP8V2RgyP9bvlicJKOag1W23Xjudmh5t48XVEwpItCxXRUeUPzzf82HoDaRlce2+wv5SWzqsRnavKnahgptzcci4QlFTqpKFFLKe1jUHPYP8b6nqolqvGTTiokR1mXKlVoVXqsP98kLjOsWvvoHWVdyT1rRYgqo703FGAkFWLxG1Svnlqx55gvUZvsUHM+znw1Y0chxhGswdQElpUpNoh7bonnUMwx7Sq47glBvkRV08RUAsWMSkVK8cnlUX4xH7SWGBtaTNnKSBVc94RgopP7ugt09BtMUkwkUdHlrJ7A4xvUECaKqIliImgMJi8mgqib/DhXp0FlMWWcRy46jU5qUG1ERbeufGuo32+6eYOSiFqWGS4kQMak9M8VS0y4S8bbE9CbxXVU6dTiRBVed3ce51BOlS2VJ/+MkDMwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMKgxMDvU3JljQoBeWRwtr8nNZNLZvhzBF3E1AUGJbSmsTPVtHTPXR87IsXmUNJgxAyJGuT8K8/KJrZWlwlvy2X6M8y70/FF493iqb2vWpEA71Iz7jNpfbKy2xji3gp9zjnNFrbIFmVOP6mF+7VppyaC8qahfiiDnQqJ6urWqGfU4qJowK9W3tdDa/fEcFTYKjTLSz6nYKKCuHPtUIrIH16eTsEVm9+rLJjrwPPM5h+VzDubzAuV4AVRBvY9MRakTtUd/06UE6JfSpLfA9Oc0aSdTrcNFTNKLMoXlyJL8yDkVOf3NuIThyefgna8tU6TLdC/Khcx7uklK51Y71FxMDVS8jNjnCH6jJ9NDRXOmosgDJcs0/Yp680zVPn9jv/wuiDNyPiq8jBAEKFeqZinPO2fKLlPXNrdKuiuDykI950I5o2wASGKVFdI2ZiqKrKuPne0iqrAFtWoetqw8DZ1DTZJV0AVkmbkY2QPzCmwHXcmN+oIi9ChMjlGUQeNTBHM8555C1DspTdV+SpD1SFXRK/CsE7U/y4NArlOh1TxArI4shkgxJbGzGVPFSPhyqC/ZjKnJ3EN0lOk5K7Lr+3Vr7feOZvUryVWM8YCiEsql1SoPVmzZwXIZU121ZExVAPUVaFN/zu2yqy7mOXdoElovkZTQpWpOq78EpLR2OmWXiy4cPrbJLIEmCkkYsVDncpAIvU2yxOfcXsxzznBJ5fIbo9ZW73gUoFgtdZiSSmMbFA2oTsrmSIPU/4OlVoMu4TnDJZWSgyAs8yO7fdgXdsULUECxtkPNqI7SZoea2wucvuUjRpBmxIzHTMk6Ntih5mwSaXWBvuFxRapv60ZpsEDqRbTuukHqh6IwSJlmR8n7Octq5GH5LHNJYOi88M22g6i4yd1lcEMpJ3W2g3ZKPWlugcUrcoGV4ZzyBfYth26KNniR97lX7lsUUn1bQdKEtMwbpeQ7DBuiiBe+XM85KNvpGoP83RXSsQ0MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDPwPO9TcUOZpKKsC+Y6ZG9QAbDf4RKWZI9W9mGB1muzT9+RKeYnIQI1EZhSNnoqgLYuoXC695oBM001q6/WA5+Qo7Yn9cpxf62hB5DICKOfEGlKy2ZnnqRLZtPNSc83G9bbk8Xu17dT90qGfW0oL8vDOV+4XzjiPsBb4oc7JO36285yUU0zKG9Emb05czpycmaUqUqwzd5XR+ggf1MPT1I2Py/UgYGYImYgYzzzGKKcp2gAZQBp5zpn7jrb/ZlkbQX9xGuRyPW4zJv9728nzzNzOljGcLfLebVbElS9ov4y2b5GpRR3afjgPvS28BOr+qWPp56mWpWWDTsa5UJHj36XeYMR06nGd8kEJwmXbWRIw75C5sdobDTiWJGw4o714rhA0LXo9lfGwbe2lUekX6pyCWfLcw5r0w3k0aoU8sF517xvkS98g12+SGRY6+fCy5RvYLFKIVOAyTWKijnXx4YwuT6FePuCGAmM0VXupEm68TqS5sr3jOYwXEA3kVsHE6pj4xn4JTfqpbtrOyMxcLddF9IalpMT1R6W6g+2DGdVgFIEbMpZFxiKrlM5oT70QpUz3XvNEDY5xo3SppEuk2WrfVN9WkGBMjNFewZDEaNTaa8myHuTF99VaOrFYLb+3yO47rM2yrdapLrtJtW9LostrQZfdpXogrXfRsyGyvTxHJPkimeecI0VEJOxp5z4pidpth5q9IgN4EJpkgrTqlDrmxowuXhgPBaZ/NGS2V6hUlQRRx0RkfKtsD1JzS4b+CqKpSjNqNkMllXDc41pWBeodJDLVAu1YveqY8hgb1D2CZETah/zfpbp2O9SMbfDpzjQC5bFA1lwGII4R0aSzlw1Kk9Hql11Wjx1qblFuMi2leX8WUqu6Vbks0MzliTGmUmyQy/GCKBKl6cmAXMdlRTzVTlqFQ2k5Zxp9nSrNQ65rkyRIqLRiO9S8WiMMegfcE3VeXv0mO9QMSZjrWgS5ZW4U2sL+WIbjqx4Hy730EZnHpiSrunfqxVF5TF5hDTvUjJdbndeE4P8BVnC7UYDIYoIAAAAASUVORK5CYII='; // logo Prefeitura de Belém (versão positiva)
+setLogo(EMBEDDED_LOGO);
+
+/* ================= Baixar PNG / Imprimir ================= */
+function slug(s) {
+  return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'crianca';
+}
+/* No link do Claude a página roda num quadro: o PNG é entregue pelo recurso "downloads"
+   e a impressão não está disponível. Aberto direto no navegador, usa o download comum. */
+let inFrame = false;
+try { inFrame = window.top !== window.self; } catch (e) { inFrame = true; }
+let downloadsApi = null;
+if (window.claude && typeof window.claude.use === 'function') {
+  window.claude.use('downloads').then(d => { downloadsApi = d; }).catch(() => {});
+}
+const btnPrint = document.getElementById('btnPrint');
+if (inFrame) btnPrint.hidden = true;
+
+const statusEl = document.getElementById('status');
+let statusTimer = null;
+function showStatus(msg, ok = false) {
+  statusEl.textContent = msg;
+  statusEl.classList.toggle('ok', ok);
+  statusEl.hidden = false;
+  clearTimeout(statusTimer);
+  statusTimer = setTimeout(() => { statusEl.hidden = true; }, 7000);
+}
+
+async function saveBlob(blob, filename) {
+  if (downloadsApi) {
+    try {
+      await downloadsApi.save({ filename, data: blob });
+      showStatus('Imagem salva: ' + filename, true);
+    } catch (err) {
+      const code = err && err.code;
+      if (code === 'declined') showStatus('Download cancelado.');
+      else if (code === 'rate_limited') showStatus('Já existe um download aguardando confirmação. Confirme ou cancele e tente de novo.');
+      else if (code === 'host_unavailable') showStatus('Este aplicativo não consegue salvar arquivos. Abra o link no navegador ou no computador para baixar.');
+      else showStatus('Não foi possível salvar a imagem aqui. Tente abrir o link em um navegador.');
+    }
+    return;
+  }
+  if (inFrame) { showStatus('O download não está disponível nesta visualização. Abra o link em um navegador.'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  showStatus('Imagem gerada: ' + filename, true);
+}
+
+document.getElementById('btnDownload').onclick = async () => {
+  const overlay = document.getElementById('overlay');
+  if (typeof html2canvas === 'undefined') { showStatus('Não foi possível carregar o gerador de imagem. Verifique a conexão com a internet e recarregue a página.'); return; }
+  overlay.classList.add('on');
+  document.activeElement && document.activeElement.blur();
+  await document.fonts.ready;
+  const prevT = cert.style.transform;
+  cert.classList.add('exporting');
+  cert.style.transform = 'none';
+  stage.style.overflow = 'visible';
+  window.scrollTo(0, 0);
+  try {
+    const out = await html2canvas(cert, {
+      scale: 2.5, width: 1123, height: 794, backgroundColor: '#fffaf0', useCORS: true, logging: false,
+      onclone: doc => {
+        const c = doc.getElementById('cert'); c.style.transform = 'none';
+        const st = doc.getElementById('stage'); st.style.overflow = 'visible'; st.style.width = '1123px'; st.style.height = '794px';
+      }
+    });
+    const name = certName.textContent.trim();
+    const blob = await new Promise(r => out.toBlob(r, 'image/png'));
+    cert.classList.remove('exporting');
+    cert.style.transform = prevT;
+    stage.style.overflow = 'hidden';
+    overlay.classList.remove('on');
+    await saveBlob(blob, `certificado-${slug(name === DEFAULT_NAME ? '' : name)}.png`);
+  } catch (err) {
+    console.error(err);
+    showStatus('Não foi possível gerar a imagem. Recarregue a página e tente de novo.');
+  } finally {
+    cert.classList.remove('exporting');
+    cert.style.transform = prevT;
+    stage.style.overflow = 'hidden';
+    overlay.classList.remove('on');
+  }
+};
+btnPrint.onclick = () => { document.activeElement && document.activeElement.blur(); window.print(); };
+
+/* inicialização */
+document.fonts.ready.then(() => { drawPhoto(); fitName(); });
+drawPhoto();
+</script>
+</body>
+</html>
