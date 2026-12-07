@@ -119,6 +119,16 @@
   .name-line{left:440px;width:580px;top:400px;height:3px;background:#3a4a39;border-radius:2px;z-index:4}
   .t2{top:414px;font:500 25px/1.38 "Nunito",sans-serif}
   .t3{top:500px;font:500 21px "Nunito",sans-serif}
+  #certDate{outline:none;border-radius:4px}
+  #certDate:hover{background:rgba(124,195,110,.12)}
+  #certDate:focus{background:rgba(124,195,110,.18)}
+  #cert.exporting #certDate{background:none!important}
+  .field input[type=date]{
+    font:600 16px "Nunito",sans-serif;padding:9px 12px;border-radius:12px;border:2px solid #d7e9cf;
+    outline:none;width:100%;color:var(--ink);background:#fbfef9
+  }
+  .field input[type=date]:focus{border-color:var(--green-2)}
+  .date-field{flex:0 1 210px}
 
   /* Assinaturas */
   .sig{width:250px;text-align:center;z-index:4;font:600 20px "Nunito",sans-serif}
@@ -168,6 +178,10 @@
       <label for="nameInput">Nome da criança</label>
       <input id="nameInput" type="text" placeholder="Digite o nome completo" autocomplete="off">
     </div>
+    <div class="field date-field">
+      <label for="dateInput">Data do certificado</label>
+      <input id="dateInput" type="date" value="2026-12-11">
+    </div>
     <div class="btns">
       <button class="btn" id="btnPhoto" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>
@@ -202,7 +216,7 @@
       </button>
     </div>
   </div>
-  <p class="tip">Dica: clique na foto para trocar. Para enquadrar, arraste a foto com o mouse ou o dedo, ou use os controles de ajuste. Você também pode clicar direto no nome para editar.</p>
+  <p class="tip">Dica: clique na foto para trocar. Para enquadrar, arraste a foto com o mouse ou o dedo, ou use os controles de ajuste. Você também pode clicar direto no nome ou na data para editar.</p>
   <p class="status" id="status" role="status" hidden></p>
 
   <div class="stage" id="stage">
@@ -228,8 +242,8 @@
       <div class="abs txt t1">Conferimos este certificado à criança</div>
       <div class="abs txt name-wrap"><span id="certName" contenteditable="true" spellcheck="false">Nome Completo da Criança</span></div>
       <div class="abs name-line"></div>
-      <div class="abs txt t2">Pelo excelente desenvolvimento<br>na Educação Infantil</div>
-      <div class="abs txt t3">Belém, 11 de dezembro de 2026</div>
+      <div class="abs txt t2">Pelo excelente desenvolvimento<br>na Educação Infantil.</div>
+      <div class="abs txt t3">Belém, <span id="certDate" class="editable" contenteditable="true" spellcheck="false">11 de dezembro de 2026</span>.</div>
 
       <div class="abs sig coord">Coordenação Pedagógica</div>
       <div class="abs sig dir">Diretora</div>
@@ -425,6 +439,28 @@ certName.addEventListener('focus', () => {
 });
 certName.addEventListener('blur', () => { if (!certName.textContent.trim()) { certName.textContent = DEFAULT_NAME; nameInput.value = ''; fitName(); } });
 
+/* ================= Data ================= */
+const dateInput = document.getElementById('dateInput');
+const certDate = document.getElementById('certDate');
+const DEFAULT_DATE = '11 de dezembro de 2026';
+function formatDate(v) {
+  const [y, m, d] = (v || '').split('-').map(Number);
+  if (!y || !m || !d) return '';
+  return new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+dateInput.addEventListener('input', () => { certDate.textContent = formatDate(dateInput.value) || DEFAULT_DATE; });
+certDate.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); certDate.blur(); } });
+certDate.addEventListener('paste', e => {
+  e.preventDefault();
+  const t = (e.clipboardData || window.clipboardData).getData('text').replace(/\s+/g, ' ');
+  document.execCommand('insertText', false, t);
+});
+function normalizeDate() {
+  const t = certDate.textContent.trim().replace(/\.+$/, '');
+  certDate.textContent = t || formatDate(dateInput.value) || DEFAULT_DATE;
+}
+certDate.addEventListener('blur', normalizeDate);
+
 /* ================= Foto (canvas com zoom e arraste) ================= */
 const canvas = document.getElementById('photoCanvas');
 const ctx = canvas.getContext('2d');
@@ -598,6 +634,8 @@ document.getElementById('btnDownload').onclick = async () => {
   if (typeof html2canvas === 'undefined') { showStatus('Não foi possível carregar o gerador de imagem. Verifique a conexão com a internet e recarregue a página.'); return; }
   overlay.classList.add('on');
   document.activeElement && document.activeElement.blur();
+  normalizeDate();
+  if (!certName.textContent.trim()) { certName.textContent = DEFAULT_NAME; fitName(); }
   await document.fonts.ready;
   const prevT = cert.style.transform;
   cert.classList.add('exporting');
